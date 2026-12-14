@@ -7,18 +7,18 @@
 <meta name="description" content="Digger's End: dig, find treasure, bring it home. A mining and collecting game about a loot goblin, by Tudor Pirsan. Windows, Late 2027.">
 <meta property="og:image" content="keyart.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0f0a13;--pan:rgba(22,15,27,.93);--pan2:#22182a;--line:#3a2c44;--ink:#efe7ec;--mut:#b9aabf;--glow:#d7a2ff;--pink:#ff9fd8;--acc:#a3d13f;--acci:#14200a;--rock:#3a3040}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg);scroll-padding-top:80px}
-body{margin:0;background:radial-gradient(90% 60% at 50% -10%,#2b1c36 0%,transparent 70%),radial-gradient(70% 50% at 85% 110%,#1d1226 0%,transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(90% 60% at 50% -10%,#2b1c36 0%,transparent 70%),radial-gradient(70% 50% at 85% 110%,#1d1226 0%,transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.6 "Alegreya SC",Georgia,serif;overflow-x:clip}
 a,button,[role=switch]{cursor:inherit}
 a:hover,button:hover:not(:disabled),.it:hover,.cell:hover{cursor:var(--cur2,pointer)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--glow);outline-offset:3px}
-h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:.01em}
+h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:.01em}
 p{margin:0 0 1em}
 img{max-width:100%;display:block}
 [hidden]{display:none!important}
@@ -28,7 +28,7 @@ body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opa
 
 /* top bar */
 header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px max(16px,3vw);background:linear-gradient(rgba(12,8,15,.85),rgba(12,8,15,0))}
-.brand{font:800 24px/1 "Grenze Gotisch",Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand{font:800 24px/1 "Alegreya SC",Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
 header nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
 header nav a{color:var(--mut);text-decoration:none;padding:10px 12px;white-space:nowrap;font-weight:600}
 header nav a:hover{color:var(--ink)}
@@ -81,7 +81,7 @@ main{position:relative;z-index:2}
 .closing{margin-top:0}
 /* GIF slot (empty placeholder) */
 .gifslot{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:var(--mut);background:repeating-linear-gradient(135deg,#140d18 0 14px,#181020 14px 28px);border:2px dashed var(--line)}
-.gifslot b{font:800 clamp(22px,3vw,34px)/1 "Grenze Gotisch",serif;color:var(--glow)}
+.gifslot b{font:800 clamp(22px,3vw,34px)/1 "Alegreya SC",serif;color:var(--glow)}
 .gifslot span{font-size:14px}
 .thumbs .gifslot{border-width:1px}
 .thumbs .gifslot b{font-size:18px;position:static;background:none;padding:0}
@@ -90,7 +90,7 @@ main{position:relative;z-index:2}
 .about{padding:clamp(20px,3vw,40px)}
 .about>h2{font-size:clamp(32px,4vw,44px);margin-bottom:18px}
 .about>p{font-size:18px;max-width:64ch}
-.about>p:first-of-type::first-letter{font:800 3.2em/.8 "Grenze Gotisch",serif;float:left;margin:6px 10px 0 0;color:var(--glow)}
+.about>p:first-of-type::first-letter{font:800 3.2em/.8 "Alegreya SC",serif;float:left;margin:6px 10px 0 0;color:var(--glow)}
 .toy{margin:8px 0 34px;padding:18px;background:#130d17;border:1px solid var(--line)}
 .toy h3{font-size:26px}
 .toy .sub{color:var(--mut);font-size:15px;margin:4px 0 14px}
@@ -126,7 +126,7 @@ main{position:relative;z-index:2}
 .bagrow{display:flex;flex-wrap:wrap;gap:12px}
 .bagi{display:flex;align-items:center;gap:6px;font-weight:700}
 .bagi span{width:28px;height:28px}
-.coins{font:800 28px/1 "Grenze Gotisch",serif;color:#f2c14e}
+.coins{font:800 28px/1 "Alegreya SC",serif;color:#f2c14e}
 .tiers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .tier{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:var(--pan2);padding:6px 8px;font-size:15px}
 .tier span{width:30px;height:30px}
@@ -138,7 +138,7 @@ main{position:relative;z-index:2}
 .lever{width:120px;height:150px;padding:0;border:0;background:none}
 .lever .h{transform-origin:60px 100px;transform:rotate(-34deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .lever[aria-checked=true] .h{transform:rotate(34deg)}
-.levst{font:800 26px/1.1 "Grenze Gotisch",serif;color:#ff8f7a;margin:0 0 4px}
+.levst{font:800 26px/1.1 "Alegreya SC",serif;color:#ff8f7a;margin:0 0 4px}
 .levst.ok{color:var(--acc)}
 .spikes{display:flex;height:44px;margin-top:14px;overflow:hidden;border-bottom:8px solid #4b3a52;grid-column:1/-1}
 .spikes i{flex:1;background:linear-gradient(90deg,#c9c3cf,#7d7585);clip-path:polygon(50% 0,100% 100%,0 100%);animation:spk 1.8s infinite steps(1)}
