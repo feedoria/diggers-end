@@ -83,8 +83,8 @@ main{position:relative;z-index:2}
 .gifslot{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:var(--mut);background:repeating-linear-gradient(135deg,#140d18 0 14px,#181020 14px 28px);border:2px dashed var(--line)}
 .gifslot b{font:800 clamp(22px,3vw,34px)/1 "Alegreya SC",serif;color:var(--glow)}
 .gifslot span{font-size:14px}
-.thumbs .gifslot{border-width:1px}
-.thumbs .gifslot b{font-size:18px;position:static;background:none;padding:0}
+.gifbox{position:relative;aspect-ratio:16/9;margin:8px 0 34px;border:1px solid var(--line);overflow:hidden}
+.gifbox img{width:100%;height:100%;object-fit:cover}
 
 .body{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
 .about{padding:clamp(20px,3vw,40px)}
@@ -208,27 +208,15 @@ footer{position:relative;z-index:2;background:#050306;color:var(--mut);font-size
       <article class="about panel" id="about">
         <h2>About This Game</h2>
         <p>Dig, find treasure, bring it home. That's everyday life for a loot goblin obsessed with earthly possessions. You've got a shelf for everything: bottles, crystals, artefacts. Thousands of them, and every single one belongs to you. Isn't it great?</p>
-        <figure class="toy" aria-label="Shelf toy">
-          <h3>The shelf</h3>
-          <p class="sub">Click a treasure to look at it, filter by kind, or let the goblin tidy up.</p>
-          <div class="toybar"><div class="seg" id="filt"></div><button class="btn ghost sm" id="tidy">Tidy up</button></div>
-          <div class="shelf" id="shelf"></div>
-          <p class="inspect" id="inspect" aria-live="polite"></p>
+        <figure class="gifbox" aria-label="Filling the shelves">
+          <!-- GIF: put media/gif-shelves.gif here -->
+          <div class="gifslot"><b>GIF</b><span>Filling the shelves · coming soon</span></div>
         </figure>
 
         <p>But wait! To explore everything the Digger's End mine has to offer, you'll need to dig faster and deeper, so sell your ores and upgrade your tools. Can you believe it's that simple?</p>
-        <figure class="toy" aria-label="Digging toy">
-          <h3>Dig, sell, upgrade</h3>
-          <p class="sub">Break the rock. Ores go in your bag, treasures go on the shelf above.</p>
-          <div class="pitwrap">
-            <div><div class="pit" id="pit"></div><p class="pitmsg" id="pitmsg" aria-live="polite"></p><button class="btn sm" id="deeper" hidden>Dig deeper</button></div>
-            <div class="bag">
-              <div class="bagrow" id="bag"></div>
-              <div class="row"><span class="coins" id="coins">0 coins</span><button class="btn ghost sm" id="sell">Sell ores</button></div>
-              <ol class="tiers" id="tiers"></ol>
-            </div>
-          </div>
-          <p class="note">A small toy for this page. Items, prices and picks are made up, not the game's real numbers.</p>
+        <figure class="gifbox" aria-label="Selling junk and upgrading">
+          <!-- GIF: put media/gif-shop.gif here -->
+          <div class="gifslot"><b>GIF</b><span>Selling junk and upgrading · coming soon</span></div>
         </figure>
 
         <p>You won't be alone down there. Your faithful mine cart will keep you company on the long rides through the mine's web of caves and tunnels. You might need to pull a lever or two and dodge a spike trap, but don't sweat it. You're a smart goblin, ain't ya?</p>
@@ -310,79 +298,6 @@ $('#snd').onclick=()=>snd.toggle();
 /* ---------- chips on click ---------- */
 addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<6;i++){const s=document.createElement('span');s.className='chip';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.background=['#6b5a72','#d7a2ff','#a3d13f','#4a3c50'][i%4];s.style.setProperty('--x',(Math.random()*60-30)+'px');s.style.setProperty('--y',(Math.random()*-50-5)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),650)}});
 
-/* ---------- pixel sprites ---------- */
-const SP={
-bottle:["....kkkk....","....kwwk....",".....kk.....","....kggk....","...kggggk...","..kgglgggk..","..kgllgggk..","..kggggggk..","..kgggggdk..","..kggggddk..","...kddddk...","....kkkk...."],
-crystal:[".....k......","....klk.....","....klck..k.","...klcck.klk","...klcck.kck","..klccck.kck","..klcccdkkck","..klcccdkcdk",".kklccdddcdk",".krrrrrrrrrk",".krrrrrrrrrk","..kkkkkkkkk."],
-coin:["....kkkk....","..kkyyyykk..",".kyyllyyyyk.",".kylyyyyyok.","kyyyykkyyyok","kyyykyykyyok","kyyykyykyyok","kyyyykkyyyok",".kyyyyyyyok.",".kyyyyyyook.","..kkooookk..","....kkkk...."],
-idol:["....kkkk....","...kyyyyk...","...kkyykk...","...kyyyyk...","....kyyk....","..kkyyyykk..","..kyykkyyk..","..kyyyyyok..","...kyyyok...","...kyyook...","..kkkkkkkk..","..kssssssk.."],
-skull:["...kkkkkk...","..kbbbbbbk..",".kbbbbbbbbk.",".kbllbbbbbk.",".kbkkbbkkbk.",".kbkkbbkkbk.",".kbbbbbbbbk.","..kbbbkbbbk.","...kbbbbbk..","...kbkbkbk..","...kkkkkkk..","............"],
-ring:["............","....kkk.....","...kccck....","....kck.....","...kyyyk....","..kyykyyk...",".kyk...kyk..",".kyk...kyk..",".kyk...kok..","..kyykyok...","...kkkkk....","............"],
-ore:["............","............","....kkkk....","..kkllook...",".kloooodkk..",".koooddoook.","kooodooooddk","koooooodddk.",".kdoooddddk.","..kkddddkk..","....kkkk....","............"],
-pick:["..kkkkkk....",".khhhhhhkk..","khllkkhhhhk.","kk..kwk.khhk","....kwk..khk","...kwk....kk","...kwk......","..kwk.......","..kwk.......",".kwk........",".kwk........","..k........."]};
-const BASE={k:'#1a0f12',w:'#b07a45',r:'#4a3a4d',y:'#f2c14e',o:'#b07f22',l:'#fff3c4',b:'#e8dcc0',s:'#6d6259',c:'#d7a2ff',d:'#6a3d96',g:'#59c74a',h:'#9aa3ad'};
-function spr(name,pal={}){const P={...BASE,...pal};let r='';SP[name].forEach((row,y)=>{let x=0;while(x<12){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(row[x+w]===ch)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${P[ch]}"/>`;x+=w}});return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
-
-const IT={
- tonic:{n:'Green tonic',t:'Bottle',s:'bottle',c:{g:'#59c74a',l:'#c8ff9a',d:'#2c7a33'}},
- blue:{n:'Blue bottle',t:'Bottle',s:'bottle',c:{g:'#3f8fe0',l:'#b5e2ff',d:'#22508f'}},
- flask:{n:'Red flask',t:'Bottle',s:'bottle',c:{g:'#e0503f',l:'#ffc0a8',d:'#8f2a22'}},
- pink:{n:'Pink crystal',t:'Crystal',s:'crystal',c:{c:'#ff9fd8',l:'#ffe3f4',d:'#a8467f'}},
- amy:{n:'Amethyst',t:'Crystal',s:'crystal',c:{c:'#b38cff',l:'#ece0ff',d:'#5c3596'}},
- ice:{n:'Pale crystal',t:'Crystal',s:'crystal',c:{c:'#9fe8f0',l:'#effdff',d:'#3f8f99'}},
- coin:{n:'Old coin',t:'Artefact',s:'coin',c:{}},
- idol:{n:'Little idol',t:'Artefact',s:'idol',c:{}},
- skull:{n:'Grinning skull',t:'Artefact',s:'skull',c:{l:'#ffffff'}},
- ring:{n:'Lost ring',t:'Artefact',s:'ring',c:{c:'#ff9fd8'}}};
-const ORE={iron:{n:'Iron',v:1,c:{o:'#9aa3ad',l:'#e5ebf0',d:'#5b636c'}},copper:{n:'Copper',v:2,c:{o:'#d9773e',l:'#ffc49a',d:'#8a4220'}},gold:{n:'Gold',v:4,c:{o:'#f2c14e',l:'#fff0a8',d:'#a8741c'}}};
-const TIERS=[{n:'Rusty pick',p:1,cost:0,h:'#8d7a6a'},{n:'Iron pick',p:2,cost:8,h:'#c3cad2'},{n:'Gold-tipped pick',p:3,cost:20,h:'#f2c14e'},{n:'Crystal pick',p:5,cost:45,h:'#d7a2ff'}];
-
-const S={ore:{iron:0,copper:0,gold:0},coins:0,tier:0,owned:[0],depth:1,filter:'All',sel:null,uid:0,
- shelf:['tonic','pink','coin','blue','amy','idol','flask','skull','ring'].map(k=>({id:0,k,d:0}))};
-S.shelf.forEach(e=>e.id=++S.uid);
-const MAX=MOB?18:24;
-
-/* ---------- shelf ---------- */
-const shelfEl=$('#shelf');
-$('#filt').innerHTML=['All','Bottle','Crystal','Artefact'].map(f=>`<button aria-pressed="${f==='All'}" data-f="${f}">${f==='All'?'All':f+'s'}</button>`).join('');
-$('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.filter=b.dataset.f;$('#filt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawShelf()};
-function drawShelf(flip,fresh){
-  const before=new Map();if(flip)shelfEl.querySelectorAll('.it').forEach(e=>before.set(e.dataset.id,e.getBoundingClientRect()));
-  let h='';for(let i=0;i<MAX;i++){const e=S.shelf[i];if(!e){h+='<div class="slot"></div>';continue}const it=IT[e.k];
-    h+=`<div class="slot"><button class="it${S.filter!=='All'&&it.t!==S.filter?' dim':''}${fresh===e.id?' new':''}" data-id="${e.id}" aria-pressed="${S.sel===e.id}" aria-label="${it.n}">${spr(it.s,it.c)}</button></div>`}
-  shelfEl.innerHTML=h;
-  if(flip&&!RM)shelfEl.querySelectorAll('.it').forEach(e=>{const b=before.get(e.dataset.id);if(!b)return;const a=e.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
-}
-shelfEl.onclick=e=>{const b=e.target.closest('.it');if(!b)return;const id=+b.dataset.id,en=S.shelf.find(x=>x.id===id),it=IT[en.k];S.sel=id;snd.tink();
-  $('#inspect').innerHTML=`<b>${it.n}</b> · ${it.t} · ${en.d?'dug up at depth '+en.d:'from the old stash'}`;drawShelf()};
-$('#tidy').onclick=()=>{const o={Bottle:0,Crystal:1,Artefact:2};S.shelf.sort((a,b)=>o[IT[a.k].t]-o[IT[b.k].t]||IT[a.k].n.localeCompare(IT[b.k].n));drawShelf(true);snd.coin()};
-
-/* ---------- dig ---------- */
-const COLS=6,ROWS=4,pit=$('#pit');let cells=[];
-const blockCol=hp=>['#6b4a3a','#5a4d58','#4a3f4d','#3b3142','#2e2735','#2a2331'][Math.min(hp-1,5)];
-function newPit(){cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const hp=1+r+Math.floor(S.depth/2),x=Math.random(),pi=Math.min(.32,.14+S.depth*.03);
-  let what=null;if(x<pi)what={k:Object.keys(IT)[Math.floor(Math.random()*10)]};else if(x<pi+.34){const y=Math.random()-S.depth*.04;what={o:y<.18?'gold':y<.5?'copper':'iron'}}
-  cells.push({hp,max:hp,what})}
-  pit.innerHTML=cells.map((c,i)=>`<button class="cell" data-i="${i}" style="--c:${blockCol(c.max)}" aria-label="Rock, ${c.hp} hits left"></button>`).join('');
-  $('#deeper').hidden=true;msg(`Depth ${S.depth}. Break the rock.`)}
-const msg=t=>$('#pitmsg').textContent=t;
-pit.onclick=e=>{const b=e.target.closest('.cell');if(!b||b.classList.contains('gone'))return;const c=cells[+b.dataset.i];
-  c.hp-=TIERS[S.tier].p;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
-  if(c.hp>0){snd.tink();b.style.setProperty('--k',(1-c.hp/c.max).toFixed(2));b.setAttribute('aria-label',`Rock, ${c.hp} hits left`);return}
-  snd.brk();b.classList.add('gone');b.disabled=true;const w=c.what;
-  if(!w){b.setAttribute('aria-label','Rubble');msg('Just rubble.')}
-  else if(w.o){S.ore[w.o]++;b.innerHTML=spr('ore',ORE[w.o].c);b.setAttribute('aria-label',ORE[w.o].n+' ore');msg(`${ORE[w.o].n} ore, into the bag.`);drawBag()}
-  else{const it=IT[w.k];b.innerHTML=spr(it.s,it.c);b.setAttribute('aria-label',it.n);
-    if(S.shelf.length<MAX){const en={id:++S.uid,k:w.k,d:S.depth};S.shelf.push(en);drawShelf(false,en.id);msg(`${it.n}! It goes on the shelf.`)}
-    else{S.coins+=3;drawBag();msg(`${it.n}, but the shelf is full. The goblin pockets 3 coins instead.`)}}
-  if(cells.every((c,i)=>pit.children[i].classList.contains('gone'))){$('#deeper').hidden=false;msg('Cleared. Ready to go deeper?')}};
-$('#deeper').onclick=()=>{S.depth++;newPit()};
-function drawBag(){$('#bag').innerHTML=Object.keys(ORE).map(k=>`<span class="bagi"><span>${spr('ore',ORE[k].c)}</span>${S.ore[k]}<span class="sr"> ${ORE[k].n}</span></span>`).join('');
-  $('#coins').textContent=S.coins+' coins';$('#sell').disabled=!Object.values(S.ore).some(Boolean);
-  $('#tiers').innerHTML=TIERS.map((t,i)=>{const own=S.owned.includes(i);return `<li class="tier${S.tier===i?' on':''}"><span>${spr('pick',{h:t.h,l:'#fff'})}</span><div>${t.n}<small>Power ${t.p}</small></div>${S.tier===i?'<b class="ok">In hand</b>':own?`<button class="btn ghost sm" data-t="${i}">Equip</button>`:`<button class="btn sm" data-t="${i}" ${S.coins<t.cost?'disabled':''}>${t.cost} coins</button>`}</li>`}).join('')}
-$('#sell').onclick=()=>{let v=0;for(const k in S.ore){v+=S.ore[k]*ORE[k].v;S.ore[k]=0}if(!v)return;S.coins+=v;snd.coin();drawBag();msg(`Sold for ${v} coins.`)};
-$('#tiers').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t,t=TIERS[i];if(!S.owned.includes(i)){if(S.coins<t.cost)return;S.coins-=t.cost;S.owned.push(i);snd.coin()}S.tier=i;drawBag();msg(`${t.n} in hand.`)};
-
 /* ---------- lever ---------- */
 $('#spikes').innerHTML='<i></i>'.repeat(18);$('#lamps').innerHTML='<i></i>'.repeat(9);
 let lever=false;
@@ -390,20 +305,19 @@ $('#lever').onclick=()=>{lever=!lever;snd.clunk();$('#lever').setAttribute('aria
   const st=$('#levst');st.textContent=lever?'Trap off, lights on':'Trap armed';st.classList.toggle('ok',lever)};
 
 /* ---------- media viewer ---------- */
-/* GIF / screenshot slots: drop files into media/ with these names (or edit the list). Missing files show an empty slot. */
-const MEDIA=[{src:'media/01.gif',cap:'Clip 1'},{src:'media/02.gif',cap:'Clip 2'},{src:'media/03.gif',cap:'Clip 3'},{src:'media/04.gif',cap:'Clip 4'},{src:'media/05.gif',cap:'Clip 5'}];
+/* Screenshots for the top gallery. Add / remove / reorder here. */
+const MEDIA=['shelves-glow','hub-pile','dig','shelves','high-lever','spiders','hub'].map((n,i)=>({src:`media/shots/${n}.jpg`,th:`media/shots/${n}-th.jpg`,cap:`Screenshot ${i+1}`}));
 let mi=0;
-const slot=(m,i,big)=>`<img src="${m.src}" alt="${m.cap}" loading="${big?'eager':'lazy'}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'gifslot',innerHTML:'<b>GIF ${i+1}</b>${big?'<span>Coming soon</span>':''}'}))">`;
 function drawMedia(){const m=MEDIA[mi];
-  $('#stage').innerHTML=slot(m,mi,1);
-  $('#thumbs').innerHTML=MEDIA.map((x,i)=>`<button role="tab" aria-current="${i===mi}" aria-label="${x.cap}" data-i="${i}">${slot(x,i,0)}</button>`).join('');
+  $('#stage').innerHTML=`<img src="${m.src}" alt="Digger's End in-game ${m.cap.toLowerCase()}">`;
+  $('#thumbs').innerHTML=MEDIA.map((x,i)=>`<button role="tab" aria-current="${i===mi}" aria-label="${x.cap}" data-i="${i}"><img src="${x.th}" alt="" loading="lazy"></button>`).join('');
   $('#vcap').textContent=`${mi+1} / ${MEDIA.length}`;$('#thumbs').children[mi].scrollIntoView({block:'nearest',inline:'nearest'})}
+MEDIA.forEach(m=>{const i=new Image();i.src=m.src});
 $('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;drawMedia()}};
 $('#prev').onclick=()=>{mi=(mi+MEDIA.length-1)%MEDIA.length;drawMedia()};
 $('#next').onclick=()=>{mi=(mi+1)%MEDIA.length;drawMedia()};
 $('#media').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
 
-drawShelf();newPit();drawBag();
 
 drawMedia();
 }

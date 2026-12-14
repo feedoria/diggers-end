@@ -1,5 +1,4 @@
-# Media slots
+# Media
 
-Put the GIFs here named `01.gif`, `02.gif`, `03.gif`, `04.gif`, `05.gif`.
-They show up automatically in the media gallery at the top of the page.
-Want more or fewer, or other names / captions? Edit the `MEDIA` list in `index.html`.
+- `shots/` – in-game screenshots for the top gallery (1600×900 JPG + `-th` thumbnails). Order is set in the `MEDIA` list in `index.html`.
+- GIFs for the About section go here too: `gif-shelves.gif` (filling the shelves) and `gif-shop.gif` (selling junk and upgrading). In `index.html`, search `GIF:` and replace the placeholder `<div class="gifslot">…</div>` with `<img src="media/gif-shelves.gif" alt="…">`.

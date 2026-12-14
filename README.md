@@ -4,13 +4,14 @@ Presentation page for **Digger's End**, a mining and collecting game by Tudor Pi
 
 Live: https://feedoria.github.io/diggers-end/
 
-It's a store-style page: media gallery, About text, a few small playable toys (the shelf, digging and upgrading, the lever and spike trap) and a game details sidebar.
+It's a store-style page: screenshot gallery, About text with GIF slots, a small lever-and-spike-trap toy and a game details sidebar.
 
 ## Files
 
 - `index.html` – the whole site (HTML, CSS and JS in one file, no build step)
 - `keyart.jpg`, `keyart-sm.jpg` – key art / logo
-- `media/` – GIFs for the gallery (`01.gif` … `05.gif`); empty slots show a placeholder
+- `media/shots/` – in-game screenshots for the gallery
+- `media/` – GIFs for the About section (see `media/README.md`)
 
 ## Run locally
 
