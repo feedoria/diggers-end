@@ -306,7 +306,7 @@ $('#lever').onclick=()=>{lever=!lever;snd.clunk();$('#lever').setAttribute('aria
 
 /* ---------- media viewer ---------- */
 /* Screenshots for the top gallery. Add / remove / reorder here. */
-const MEDIA=['shelves-glow','hub-pile','dig','shelves','high-lever','spiders','hub'].map((n,i)=>({src:`media/shots/${n}.jpg`,th:`media/shots/${n}-th.jpg`,cap:`Screenshot ${i+1}`}));
+const MEDIA=['shelves-glow','hub-pile','shelves','high-lever','spiders','hub'].map((n,i)=>({src:`media/shots/${n}.jpg`,th:`media/shots/${n}-th.jpg`,cap:`Screenshot ${i+1}`}));
 let mi=0;
 function drawMedia(){const m=MEDIA[mi];
   $('#stage').innerHTML=`<img src="${m.src}" alt="Digger's End in-game ${m.cap.toLowerCase()}">`;
