@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digger's End</title>
+<meta name="description" content="Digger's End: dig, find treasure, bring it home. A mining and collecting game about a loot goblin, by Tudor Pirsan. Windows, Late 2027.">
+<meta property="og:image" content="keyart.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0a13;--pan:rgba(22,15,27,.93);--pan2:#22182a;--line:#3a2c44;--ink:#efe7ec;--mut:#b9aabf;--glow:#d7a2ff;--pink:#ff9fd8;--acc:#a3d13f;--acci:#14200a;--rock:#3a3040}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:80px}
+body{margin:0;background:radial-gradient(90% 60% at 50% -10%,#2b1c36 0%,transparent 70%),radial-gradient(70% 50% at 85% 110%,#1d1226 0%,transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+a,button,[role=switch]{cursor:inherit}
+a:hover,button:hover:not(:disabled),.it:hover,.cell:hover{cursor:var(--cur2,pointer)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:.01em}
+p{margin:0 0 1em}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* top bar */
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px max(16px,3vw);background:linear-gradient(rgba(12,8,15,.85),rgba(12,8,15,0))}
+.brand{font:800 24px/1 "Grenze Gotisch",Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+header nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+header nav a{color:var(--mut);text-decoration:none;padding:10px 12px;white-space:nowrap;font-weight:600}
+header nav a:hover{color:var(--ink)}
+.snd{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;color:var(--mut);white-space:nowrap}
+.snd[aria-pressed=true]{color:var(--ink);border-color:var(--glow)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:12px 22px;border:0;background:var(--acc);color:var(--acci);font-weight:700;font-size:17px;text-decoration:none;box-shadow:inset 4px 4px 0 rgba(255,255,255,.3),inset -4px -4px 0 rgba(0,0,0,.28);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:var(--pan2);color:var(--ink);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),inset -3px -3px 0 rgba(0,0,0,.4)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+.btn:disabled{opacity:.45}
+
+/* store page */
+main{position:relative;z-index:2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
+.panel{background:var(--pan);border:1px solid var(--line)}
+.lead{padding-top:96px}
+.lead h1{font-size:clamp(40px,6vw,68px)}
+.crumb{color:var(--mut);font-size:15px;margin:0 0 6px}
+.top{align-items:start;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.viewer{padding:12px}
+.stage{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.stage img{width:100%;height:100%;object-fit:cover}
+.tag-ph{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.7);color:var(--ink);font-size:13px;padding:4px 10px}
+.play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:var(--ink);text-align:center;background:rgba(10,6,12,.55)}
+.play i{width:84px;height:84px;border-radius:50%;background:rgba(15,10,19,.8);border:2px solid var(--glow);position:relative}
+.play i::after{content:"";position:absolute;left:34px;top:26px;border-left:26px solid var(--ink);border-top:16px solid transparent;border-bottom:16px solid transparent}
+.thumbs{scrollbar-width:thin;scrollbar-color:var(--line) transparent;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px;padding-bottom:6px}
+.thumbs button{flex:0 0 132px;scroll-snap-align:start;aspect-ratio:16/9;padding:0;border:2px solid transparent;background:#000;position:relative;opacity:.65;transition:opacity .2s}
+.thumbs button[aria-current=true]{border-color:var(--glow);opacity:1}
+.thumbs button:hover{opacity:1}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs b{position:absolute;inset:auto 0 0;font-size:13px;font-weight:600;background:rgba(0,0,0,.65);padding:2px 6px;text-align:left}
+.vnav{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}
+.vnav span{color:var(--mut);font-size:14px}
+.side{display:flex;flex-direction:column}
+.side img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
+.side .txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.short{font-size:16px;color:#ded4e1;margin:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px;margin:0}
+.facts dt{color:var(--mut)}.facts dd{margin:0;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.tags li{background:var(--pan2);color:var(--glow);font-size:14px;padding:4px 10px;border:1px solid var(--line)}
+.side .btn{margin-top:auto}
+
+.wish{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:18px;padding:18px 22px;background:linear-gradient(90deg,rgba(54,30,66,.95),rgba(22,15,27,.95))}
+.wish h2{font-size:clamp(26px,3vw,34px)}
+.wish p{margin:2px 0 0;color:var(--mut);font-size:15px}
+#wishlist{margin-top:18px;margin-bottom:56px}
+.closing{margin-top:0}
+/* GIF slot (empty placeholder) */
+.gifslot{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:var(--mut);background:repeating-linear-gradient(135deg,#140d18 0 14px,#181020 14px 28px);border:2px dashed var(--line)}
+.gifslot b{font:800 clamp(22px,3vw,34px)/1 "Grenze Gotisch",serif;color:var(--glow)}
+.gifslot span{font-size:14px}
+.thumbs .gifslot{border-width:1px}
+.thumbs .gifslot b{font-size:18px;position:static;background:none;padding:0}
+
+.body{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.about{padding:clamp(20px,3vw,40px)}
+.about>h2{font-size:clamp(32px,4vw,44px);margin-bottom:18px}
+.about>p{font-size:18px;max-width:64ch}
+.about>p:first-of-type::first-letter{font:800 3.2em/.8 "Grenze Gotisch",serif;float:left;margin:6px 10px 0 0;color:var(--glow)}
+.toy{margin:8px 0 34px;padding:18px;background:#130d17;border:1px solid var(--line)}
+.toy h3{font-size:26px}
+.toy .sub{color:var(--mut);font-size:15px;margin:4px 0 14px}
+.toybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{background:var(--pan2);border:1px solid var(--line);padding:8px 12px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--glow);color:#1c0f24;border-color:var(--glow)}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+
+.shelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 4px;padding:10px 12px 0;background:linear-gradient(#2a1c2e,#1a111d)}
+.slot{aspect-ratio:1;display:grid;place-items:end center;border-bottom:12px solid #6a4428;box-shadow:0 8px 0 -4px #3f2717;position:relative;padding-bottom:4px}
+.it{width:84%;aspect-ratio:1;padding:0;border:0;background:none;transition:transform .2s,opacity .3s}
+.it:hover,.it[aria-pressed=true]{transform:translateY(-4px) scale(1.08)}
+.it[aria-pressed=true] svg{filter:drop-shadow(0 0 6px var(--glow))}
+.it.dim{opacity:.18}
+.it svg,.cell svg,.bagi svg,.tier svg{width:100%;height:100%;display:block}
+.it.new{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.2)}}
+.inspect{min-height:1.6em;margin:12px 0 0;font-size:15px}
+.inspect b{color:var(--glow)}
+
+.pitwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.pit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:#0b070d;padding:3px;align-content:start}
+.cell{aspect-ratio:1;border:0;padding:16%;background:var(--c);box-shadow:inset 4px 4px 0 rgba(255,255,255,.13),inset -4px -4px 0 rgba(0,0,0,.38);position:relative}
+.cell::after{content:"";position:absolute;inset:0;opacity:var(--k,0);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23120a10' stroke-width='1.4'%3E%3Cpath d='M10 2 9 7l3 3-4 3 1 5M9 7 4 6M12 10l5-1M8 13l-4 3'/%3E%3C/svg%3E") center/100%}
+.cell.hit{animation:hit .14s}
+@keyframes hit{50%{transform:translate(2px,-1px)}}
+.cell.gone{background:#120b14;box-shadow:inset 3px 3px 0 rgba(0,0,0,.6)}
+.cell.gone::after{display:none}
+.cell.gone svg{animation:float .6s ease-out}
+@keyframes float{from{transform:translateY(30%) scale(.4);opacity:0}}
+.bag{display:flex;flex-direction:column;gap:10px}
+.bagrow{display:flex;flex-wrap:wrap;gap:12px}
+.bagi{display:flex;align-items:center;gap:6px;font-weight:700}
+.bagi span{width:28px;height:28px}
+.coins{font:800 28px/1 "Grenze Gotisch",serif;color:#f2c14e}
+.tiers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tier{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:var(--pan2);padding:6px 8px;font-size:15px}
+.tier span{width:30px;height:30px}
+.tier small{display:block;color:var(--mut);font-size:13px}
+.tier.on{outline:2px solid var(--acc)}
+.pitmsg{font-size:15px;color:var(--mut);margin:10px 0 0;min-height:1.6em}
+
+.trap{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.lever{width:120px;height:150px;padding:0;border:0;background:none}
+.lever .h{transform-origin:60px 100px;transform:rotate(-34deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.lever[aria-checked=true] .h{transform:rotate(34deg)}
+.levst{font:800 26px/1.1 "Grenze Gotisch",serif;color:#ff8f7a;margin:0 0 4px}
+.levst.ok{color:var(--acc)}
+.spikes{display:flex;height:44px;margin-top:14px;overflow:hidden;border-bottom:8px solid #4b3a52;grid-column:1/-1}
+.spikes i{flex:1;background:linear-gradient(90deg,#c9c3cf,#7d7585);clip-path:polygon(50% 0,100% 100%,0 100%);animation:spk 1.8s infinite steps(1)}
+.spikes i:nth-child(odd){animation-delay:-.9s}
+@keyframes spk{0%{transform:translateY(0)}50%{transform:translateY(85%)}}
+.spikes.off i{animation:none;transform:translateY(100%);transition:transform .4s}
+.lamps{display:flex;gap:10px;margin-top:10px;grid-column:1/-1}
+.lamps i{width:16px;height:22px;background:#3a2c33;border-radius:4px 4px 6px 6px;transition:background .3s,box-shadow .3s}
+.lamps.on i{background:#ffd27a;box-shadow:0 0 14px #ffb84d}
+
+.sidebar{display:flex;flex-direction:column;gap:18px}
+.box{padding:18px 20px}
+.box h3{font-size:24px;margin-bottom:10px}
+.box table{width:100%;border-collapse:collapse;font-size:15px}
+.box th,.box td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.box th{color:var(--mut);font-weight:600}
+.ok{color:var(--acc)}
+.box .sm{color:var(--mut);font-size:14px;margin:10px 0 0}
+
+footer{position:relative;z-index:2;background:#050306;color:var(--mut);font-size:14px;padding:28px max(16px,5vw);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+.chip{position:fixed;width:6px;height:6px;z-index:30;pointer-events:none;animation:chip .6s ease-out forwards}
+@keyframes chip{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+
+@media(max-width:900px){.top,.body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header nav{display:none}.pitwrap{grid-template-columns:minmax(0,1fr)}.shelf{grid-template-columns:repeat(6,minmax(0,1fr))}.trap{grid-template-columns:minmax(0,1fr);justify-items:start}.about>p{font-size:17px}.thumbs button{flex-basis:108px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#store">Digger's End</a>
+  <nav aria-label="Sections"><a href="#media">Media</a><a href="#about">About</a><a href="#details">Details</a><a href="#wishlist">Wishlist</a></nav>
+  <button class="snd" id="snd" aria-pressed="false">Sound off</button>
+</header>
+
+
+<main id="store">
+  <div class="wrap lead">
+    <p class="crumb">Collectathon · Mining · Voxel</p>
+    <h1>Digger's End</h1>
+    <div class="top" id="media">
+      <div class="viewer panel">
+        <div class="stage" id="stage"></div>
+        <div class="thumbs" id="thumbs" role="tablist" aria-label="Media"></div>
+        <div class="vnav"><button class="btn ghost sm" id="prev" aria-label="Previous">‹ Prev</button><span id="vcap"></span><button class="btn ghost sm" id="next" aria-label="Next">Next ›</button></div>
+      </div>
+      <aside class="side panel">
+        <!-- SWAP: capsule art (header image) -->
+        <img src="keyart-sm.jpg" alt="Digger's End key art: a goblin beside a mine cart full of glowing crystals" width="480" height="270">
+        <div class="txt">
+          <p class="short">You're a loot-obsessed goblin with a passion for collecting everything buried deep in the Digger's End mine. Dig, find treasure and haul it all home in your trusty mine cart to fill your impressive shelves. Don't forget to pray to your goblin gods that this mine won't be your end too.</p>
+          <dl class="facts"><dt>Release date</dt><dd>Late 2027</dd><dt>Developer</dt><dd>Tudor Pirsan</dd></dl>
+          <ul class="tags" aria-label="Store tags"><li>Collectathon</li><li>Organizing</li><li>Exploration</li><li>Mining</li><li>Voxel</li></ul>
+          <a class="btn" href="#wishlist">Add to wishlist</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wish panel">
+      <div><h2>Wishlist Digger's End</h2><p>Coming to Windows (PC), Late 2027</p></div>
+      <!-- SWAP: real Steam store URL -->
+      <a class="btn" href="https://store.steampowered.com/" id="wish1">Wishlist on Steam</a>
+    </div>
+
+    <div class="body">
+      <article class="about panel" id="about">
+        <h2>About This Game</h2>
+        <p>Dig, find treasure, bring it home. That's everyday life for a loot goblin obsessed with earthly possessions. You've got a shelf for everything: bottles, crystals, artefacts. Thousands of them, and every single one belongs to you. Isn't it great?</p>
+        <figure class="toy" aria-label="Shelf toy">
+          <h3>The shelf</h3>
+          <p class="sub">Click a treasure to look at it, filter by kind, or let the goblin tidy up.</p>
+          <div class="toybar"><div class="seg" id="filt"></div><button class="btn ghost sm" id="tidy">Tidy up</button></div>
+          <div class="shelf" id="shelf"></div>
+          <p class="inspect" id="inspect" aria-live="polite"></p>
+        </figure>
+
+        <p>But wait! To explore everything the Digger's End mine has to offer, you'll need to dig faster and deeper, so sell your ores and upgrade your tools. Can you believe it's that simple?</p>
+        <figure class="toy" aria-label="Digging toy">
+          <h3>Dig, sell, upgrade</h3>
+          <p class="sub">Break the rock. Ores go in your bag, treasures go on the shelf above.</p>
+          <div class="pitwrap">
+            <div><div class="pit" id="pit"></div><p class="pitmsg" id="pitmsg" aria-live="polite"></p><button class="btn sm" id="deeper" hidden>Dig deeper</button></div>
+            <div class="bag">
+              <div class="bagrow" id="bag"></div>
+              <div class="row"><span class="coins" id="coins">0 coins</span><button class="btn ghost sm" id="sell">Sell ores</button></div>
+              <ol class="tiers" id="tiers"></ol>
+            </div>
+          </div>
+          <p class="note">A small toy for this page. Items, prices and picks are made up, not the game's real numbers.</p>
+        </figure>
+
+        <p>You won't be alone down there. Your faithful mine cart will keep you company on the long rides through the mine's web of caves and tunnels. You might need to pull a lever or two and dodge a spike trap, but don't sweat it. You're a smart goblin, ain't ya?</p>
+        <figure class="toy" aria-label="Lever toy">
+          <div class="trap">
+            <button class="lever" id="lever" role="switch" aria-checked="false" aria-label="Pull the lever">
+              <svg viewBox="0 0 120 150" shape-rendering="crispEdges" aria-hidden="true"><g class="h"><rect x="56" y="24" width="8" height="78" fill="#7a5130"/><rect x="56" y="24" width="3" height="78" fill="#9a6a40"/><rect x="47" y="8" width="26" height="20" fill="#d6452f"/><rect x="47" y="8" width="26" height="6" fill="#f37b62"/></g><rect x="20" y="96" width="80" height="30" fill="#4b4f57"/><rect x="20" y="96" width="80" height="6" fill="#737882"/><rect x="34" y="104" width="52" height="8" fill="#1d1f23"/><rect x="8" y="124" width="104" height="18" fill="#5a3a22"/><rect x="8" y="124" width="104" height="4" fill="#7a5233"/></svg>
+            </button>
+            <div><p class="levst" id="levst">Trap armed</p><p class="sub" style="margin:0">Pull the lever to stop the spikes and light the track ahead.</p></div>
+            <div class="spikes" id="spikes" aria-hidden="true"></div>
+            <div class="lamps" id="lamps" aria-hidden="true"></div>
+          </div>
+        </figure>
+        <p>Oh, and loneliness isn't the only thing the mine cart keeps away, just so you know.</p>
+      </article>
+
+      <aside class="sidebar">
+        <div class="box panel" id="details">
+          <h3>Game details</h3>
+          <dl class="facts"><dt>Title</dt><dd>Digger's End</dd><dt>Developer</dt><dd>Tudor Pirsan</dd><dt>Release date</dt><dd>Late 2027</dd><dt>Platform</dt><dd>Windows (PC)</dd></dl>
+        </div>
+        <div class="box panel">
+          <h3>Languages</h3>
+          <table><thead><tr><th></th><th>Interface</th><th>Full audio</th><th>Subtitles</th></tr></thead>
+          <tbody><tr><td>English</td><td class="ok">✓</td><td></td><td></td></tr></tbody></table>
+        </div>
+        <div class="box panel">
+          <h3>Store tags</h3>
+          <ul class="tags"><li>Collectathon</li><li>Organizing</li><li>Exploration</li><li>Mining</li><li>Voxel</li></ul>
+        </div>
+        <div class="box panel">
+          <h3>System requirements</h3>
+          <table><tbody><tr><th>OS</th><td>Windows</td></tr><tr><th>Details</th><td>To be announced</td></tr></tbody></table>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <section class="wrap" id="wishlist">
+    <div class="wish panel closing">
+      <div><h2>Wishlist Digger's End</h2><p>Digger's End · Windows (PC) · Late 2027</p></div>
+      <!-- SWAP: real Steam store URL -->
+      <a class="btn" href="https://store.steampowered.com/" id="wish2">Wishlist on Steam</a>
+    </div>
+  </section>
+</main>
+<footer><span>Digger's End, a game by Tudor Pirsan</span><span>Wishlist link goes live with the Steam page</span></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), root=document.documentElement;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOB=innerWidth<700||matchMedia('(pointer:coarse)').matches;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+
+/* ---------- pickaxe cursor ---------- */
+const pick=(h,g)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M11 13 L27 29 L29.5 26.5 L13.5 10.5Z" fill="#8a5a33" stroke="#140a06" stroke-width="1.3"/><path d="M2 15 Q5 6 15 2 L18 5 Q10 8 5 18Z" fill="${h}" stroke="#140a06" stroke-width="1.3"/>${g?'<circle cx="4" cy="15" r="2" fill="#d7a2ff"/>':''}</svg>`;
+const curU=(h,g)=>`url("data:image/svg+xml,${encodeURIComponent(pick(h,g))}") 3 15, auto`;
+root.style.cursor=curU('#c9ccd1');root.style.setProperty('--cur2',curU('#e7d4ff',1));
+
+/* ---------- sound ---------- */
+const snd={on:false,c:null,
+  init(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;const c=this.c=new C();
+    this.out=c.createGain();this.out.gain.value=.8;this.out.connect(c.destination);
+    const dl=c.createDelay(1);dl.delayTime.value=.29;const fb=c.createGain();fb.gain.value=.4;dl.connect(fb);fb.connect(dl);dl.connect(this.out);this.fx=dl;
+    const n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+    const s=c.createBufferSource();s.buffer=b;s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;const g=c.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);g.connect(this.out);s.start();
+    setInterval(()=>{if(this.on&&Math.random()<.45)this.drip()},1400);return true},
+  toggle(){if(!this.c&&!this.init())return;this.on=!this.on;this.on?this.c.resume():this.c.suspend();const b=$('#snd');b.setAttribute('aria-pressed',this.on);b.textContent=this.on?'Sound on':'Sound off'},
+  blip(f0,f1,dur,type,vol,fx){if(!this.on)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.out);if(fx)g.connect(this.fx);o.start(t);o.stop(t+dur+.03)},
+  drip(){this.blip(1300+Math.random()*700,360,.14,'sine',.1,1)},
+  tink(){this.blip(2300,1500,.08,'triangle',.11,1);this.blip(260,110,.07,'square',.04)},
+  brk(){this.blip(420,60,.22,'sawtooth',.07,1)},
+  coin(){this.blip(1320,1320,.1,'square',.04);setTimeout(()=>this.blip(1760,1760,.18,'square',.04),80)},
+  clunk(){this.blip(150,45,.3,'square',.1,1)}
+};
+$('#snd').onclick=()=>snd.toggle();
+
+/* ---------- chips on click ---------- */
+addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<6;i++){const s=document.createElement('span');s.className='chip';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.background=['#6b5a72','#d7a2ff','#a3d13f','#4a3c50'][i%4];s.style.setProperty('--x',(Math.random()*60-30)+'px');s.style.setProperty('--y',(Math.random()*-50-5)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),650)}});
+
+/* ---------- pixel sprites ---------- */
+const SP={
+bottle:["....kkkk....","....kwwk....",".....kk.....","....kggk....","...kggggk...","..kgglgggk..","..kgllgggk..","..kggggggk..","..kgggggdk..","..kggggddk..","...kddddk...","....kkkk...."],
+crystal:[".....k......","....klk.....","....klck..k.","...klcck.klk","...klcck.kck","..klccck.kck","..klcccdkkck","..klcccdkcdk",".kklccdddcdk",".krrrrrrrrrk",".krrrrrrrrrk","..kkkkkkkkk."],
+coin:["....kkkk....","..kkyyyykk..",".kyyllyyyyk.",".kylyyyyyok.","kyyyykkyyyok","kyyykyykyyok","kyyykyykyyok","kyyyykkyyyok",".kyyyyyyyok.",".kyyyyyyook.","..kkooookk..","....kkkk...."],
+idol:["....kkkk....","...kyyyyk...","...kkyykk...","...kyyyyk...","....kyyk....","..kkyyyykk..","..kyykkyyk..","..kyyyyyok..","...kyyyok...","...kyyook...","..kkkkkkkk..","..kssssssk.."],
+skull:["...kkkkkk...","..kbbbbbbk..",".kbbbbbbbbk.",".kbllbbbbbk.",".kbkkbbkkbk.",".kbkkbbkkbk.",".kbbbbbbbbk.","..kbbbkbbbk.","...kbbbbbk..","...kbkbkbk..","...kkkkkkk..","............"],
+ring:["............","....kkk.....","...kccck....","....kck.....","...kyyyk....","..kyykyyk...",".kyk...kyk..",".kyk...kyk..",".kyk...kok..","..kyykyok...","...kkkkk....","............"],
+ore:["............","............","....kkkk....","..kkllook...",".kloooodkk..",".koooddoook.","kooodooooddk","koooooodddk.",".kdoooddddk.","..kkddddkk..","....kkkk....","............"],
+pick:["..kkkkkk....",".khhhhhhkk..","khllkkhhhhk.","kk..kwk.khhk","....kwk..khk","...kwk....kk","...kwk......","..kwk.......","..kwk.......",".kwk........",".kwk........","..k........."]};
+const BASE={k:'#1a0f12',w:'#b07a45',r:'#4a3a4d',y:'#f2c14e',o:'#b07f22',l:'#fff3c4',b:'#e8dcc0',s:'#6d6259',c:'#d7a2ff',d:'#6a3d96',g:'#59c74a',h:'#9aa3ad'};
+function spr(name,pal={}){const P={...BASE,...pal};let r='';SP[name].forEach((row,y)=>{let x=0;while(x<12){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(row[x+w]===ch)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${P[ch]}"/>`;x+=w}});return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+
+const IT={
+ tonic:{n:'Green tonic',t:'Bottle',s:'bottle',c:{g:'#59c74a',l:'#c8ff9a',d:'#2c7a33'}},
+ blue:{n:'Blue bottle',t:'Bottle',s:'bottle',c:{g:'#3f8fe0',l:'#b5e2ff',d:'#22508f'}},
+ flask:{n:'Red flask',t:'Bottle',s:'bottle',c:{g:'#e0503f',l:'#ffc0a8',d:'#8f2a22'}},
+ pink:{n:'Pink crystal',t:'Crystal',s:'crystal',c:{c:'#ff9fd8',l:'#ffe3f4',d:'#a8467f'}},
+ amy:{n:'Amethyst',t:'Crystal',s:'crystal',c:{c:'#b38cff',l:'#ece0ff',d:'#5c3596'}},
+ ice:{n:'Pale crystal',t:'Crystal',s:'crystal',c:{c:'#9fe8f0',l:'#effdff',d:'#3f8f99'}},
+ coin:{n:'Old coin',t:'Artefact',s:'coin',c:{}},
+ idol:{n:'Little idol',t:'Artefact',s:'idol',c:{}},
+ skull:{n:'Grinning skull',t:'Artefact',s:'skull',c:{l:'#ffffff'}},
+ ring:{n:'Lost ring',t:'Artefact',s:'ring',c:{c:'#ff9fd8'}}};
+const ORE={iron:{n:'Iron',v:1,c:{o:'#9aa3ad',l:'#e5ebf0',d:'#5b636c'}},copper:{n:'Copper',v:2,c:{o:'#d9773e',l:'#ffc49a',d:'#8a4220'}},gold:{n:'Gold',v:4,c:{o:'#f2c14e',l:'#fff0a8',d:'#a8741c'}}};
+const TIERS=[{n:'Rusty pick',p:1,cost:0,h:'#8d7a6a'},{n:'Iron pick',p:2,cost:8,h:'#c3cad2'},{n:'Gold-tipped pick',p:3,cost:20,h:'#f2c14e'},{n:'Crystal pick',p:5,cost:45,h:'#d7a2ff'}];
+
+const S={ore:{iron:0,copper:0,gold:0},coins:0,tier:0,owned:[0],depth:1,filter:'All',sel:null,uid:0,
+ shelf:['tonic','pink','coin','blue','amy','idol','flask','skull','ring'].map(k=>({id:0,k,d:0}))};
+S.shelf.forEach(e=>e.id=++S.uid);
+const MAX=MOB?18:24;
+
+/* ---------- shelf ---------- */
+const shelfEl=$('#shelf');
+$('#filt').innerHTML=['All','Bottle','Crystal','Artefact'].map(f=>`<button aria-pressed="${f==='All'}" data-f="${f}">${f==='All'?'All':f+'s'}</button>`).join('');
+$('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.filter=b.dataset.f;$('#filt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawShelf()};
+function drawShelf(flip,fresh){
+  const before=new Map();if(flip)shelfEl.querySelectorAll('.it').forEach(e=>before.set(e.dataset.id,e.getBoundingClientRect()));
+  let h='';for(let i=0;i<MAX;i++){const e=S.shelf[i];if(!e){h+='<div class="slot"></div>';continue}const it=IT[e.k];
+    h+=`<div class="slot"><button class="it${S.filter!=='All'&&it.t!==S.filter?' dim':''}${fresh===e.id?' new':''}" data-id="${e.id}" aria-pressed="${S.sel===e.id}" aria-label="${it.n}">${spr(it.s,it.c)}</button></div>`}
+  shelfEl.innerHTML=h;
+  if(flip&&!RM)shelfEl.querySelectorAll('.it').forEach(e=>{const b=before.get(e.dataset.id);if(!b)return;const a=e.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
+}
+shelfEl.onclick=e=>{const b=e.target.closest('.it');if(!b)return;const id=+b.dataset.id,en=S.shelf.find(x=>x.id===id),it=IT[en.k];S.sel=id;snd.tink();
+  $('#inspect').innerHTML=`<b>${it.n}</b> · ${it.t} · ${en.d?'dug up at depth '+en.d:'from the old stash'}`;drawShelf()};
+$('#tidy').onclick=()=>{const o={Bottle:0,Crystal:1,Artefact:2};S.shelf.sort((a,b)=>o[IT[a.k].t]-o[IT[b.k].t]||IT[a.k].n.localeCompare(IT[b.k].n));drawShelf(true);snd.coin()};
+
+/* ---------- dig ---------- */
+const COLS=6,ROWS=4,pit=$('#pit');let cells=[];
+const blockCol=hp=>['#6b4a3a','#5a4d58','#4a3f4d','#3b3142','#2e2735','#2a2331'][Math.min(hp-1,5)];
+function newPit(){cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const hp=1+r+Math.floor(S.depth/2),x=Math.random(),pi=Math.min(.32,.14+S.depth*.03);
+  let what=null;if(x<pi)what={k:Object.keys(IT)[Math.floor(Math.random()*10)]};else if(x<pi+.34){const y=Math.random()-S.depth*.04;what={o:y<.18?'gold':y<.5?'copper':'iron'}}
+  cells.push({hp,max:hp,what})}
+  pit.innerHTML=cells.map((c,i)=>`<button class="cell" data-i="${i}" style="--c:${blockCol(c.max)}" aria-label="Rock, ${c.hp} hits left"></button>`).join('');
+  $('#deeper').hidden=true;msg(`Depth ${S.depth}. Break the rock.`)}
+const msg=t=>$('#pitmsg').textContent=t;
+pit.onclick=e=>{const b=e.target.closest('.cell');if(!b||b.classList.contains('gone'))return;const c=cells[+b.dataset.i];
+  c.hp-=TIERS[S.tier].p;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
+  if(c.hp>0){snd.tink();b.style.setProperty('--k',(1-c.hp/c.max).toFixed(2));b.setAttribute('aria-label',`Rock, ${c.hp} hits left`);return}
+  snd.brk();b.classList.add('gone');b.disabled=true;const w=c.what;
+  if(!w){b.setAttribute('aria-label','Rubble');msg('Just rubble.')}
+  else if(w.o){S.ore[w.o]++;b.innerHTML=spr('ore',ORE[w.o].c);b.setAttribute('aria-label',ORE[w.o].n+' ore');msg(`${ORE[w.o].n} ore, into the bag.`);drawBag()}
+  else{const it=IT[w.k];b.innerHTML=spr(it.s,it.c);b.setAttribute('aria-label',it.n);
+    if(S.shelf.length<MAX){const en={id:++S.uid,k:w.k,d:S.depth};S.shelf.push(en);drawShelf(false,en.id);msg(`${it.n}! It goes on the shelf.`)}
+    else{S.coins+=3;drawBag();msg(`${it.n}, but the shelf is full. The goblin pockets 3 coins instead.`)}}
+  if(cells.every((c,i)=>pit.children[i].classList.contains('gone'))){$('#deeper').hidden=false;msg('Cleared. Ready to go deeper?')}};
+$('#deeper').onclick=()=>{S.depth++;newPit()};
+function drawBag(){$('#bag').innerHTML=Object.keys(ORE).map(k=>`<span class="bagi"><span>${spr('ore',ORE[k].c)}</span>${S.ore[k]}<span class="sr"> ${ORE[k].n}</span></span>`).join('');
+  $('#coins').textContent=S.coins+' coins';$('#sell').disabled=!Object.values(S.ore).some(Boolean);
+  $('#tiers').innerHTML=TIERS.map((t,i)=>{const own=S.owned.includes(i);return `<li class="tier${S.tier===i?' on':''}"><span>${spr('pick',{h:t.h,l:'#fff'})}</span><div>${t.n}<small>Power ${t.p}</small></div>${S.tier===i?'<b class="ok">In hand</b>':own?`<button class="btn ghost sm" data-t="${i}">Equip</button>`:`<button class="btn sm" data-t="${i}" ${S.coins<t.cost?'disabled':''}>${t.cost} coins</button>`}</li>`}).join('')}
+$('#sell').onclick=()=>{let v=0;for(const k in S.ore){v+=S.ore[k]*ORE[k].v;S.ore[k]=0}if(!v)return;S.coins+=v;snd.coin();drawBag();msg(`Sold for ${v} coins.`)};
+$('#tiers').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t,t=TIERS[i];if(!S.owned.includes(i)){if(S.coins<t.cost)return;S.coins-=t.cost;S.owned.push(i);snd.coin()}S.tier=i;drawBag();msg(`${t.n} in hand.`)};
+
+/* ---------- lever ---------- */
+$('#spikes').innerHTML='<i></i>'.repeat(18);$('#lamps').innerHTML='<i></i>'.repeat(9);
+let lever=false;
+$('#lever').onclick=()=>{lever=!lever;snd.clunk();$('#lever').setAttribute('aria-checked',lever);$('#spikes').classList.toggle('off',lever);$('#lamps').classList.toggle('on',lever);
+  const st=$('#levst');st.textContent=lever?'Trap off, lights on':'Trap armed';st.classList.toggle('ok',lever)};
+
+/* ---------- media viewer ---------- */
+/* GIF / screenshot slots: drop files into media/ with these names (or edit the list). Missing files show an empty slot. */
+const MEDIA=[{src:'media/01.gif',cap:'Clip 1'},{src:'media/02.gif',cap:'Clip 2'},{src:'media/03.gif',cap:'Clip 3'},{src:'media/04.gif',cap:'Clip 4'},{src:'media/05.gif',cap:'Clip 5'}];
+let mi=0;
+const slot=(m,i,big)=>`<img src="${m.src}" alt="${m.cap}" loading="${big?'eager':'lazy'}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'gifslot',innerHTML:'<b>GIF ${i+1}</b>${big?'<span>Coming soon</span>':''}'}))">`;
+function drawMedia(){const m=MEDIA[mi];
+  $('#stage').innerHTML=slot(m,mi,1);
+  $('#thumbs').innerHTML=MEDIA.map((x,i)=>`<button role="tab" aria-current="${i===mi}" aria-label="${x.cap}" data-i="${i}">${slot(x,i,0)}</button>`).join('');
+  $('#vcap').textContent=`${mi+1} / ${MEDIA.length}`;$('#thumbs').children[mi].scrollIntoView({block:'nearest',inline:'nearest'})}
+$('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;drawMedia()}};
+$('#prev').onclick=()=>{mi=(mi+MEDIA.length-1)%MEDIA.length;drawMedia()};
+$('#next').onclick=()=>{mi=(mi+1)%MEDIA.length;drawMedia()};
+$('#media').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+
+drawShelf();newPit();drawBag();
+
+drawMedia();
+}
+</script>
+</body>
+</html>
