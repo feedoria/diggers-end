@@ -218,15 +218,8 @@ footer{position:relative;z-index:2;background:#050306;color:var(--mut);font-size
         </figure>
 
         <p>You won't be alone down there. Your faithful mine cart will keep you company on the long rides through the mine's web of caves and tunnels. You might need to pull a lever or two and dodge a spike trap, but don't sweat it. You're a smart goblin, ain't ya?</p>
-        <figure class="toy" aria-label="Lever toy">
-          <div class="trap">
-            <button class="lever" id="lever" role="switch" aria-checked="false" aria-label="Pull the lever">
-              <svg viewBox="0 0 120 150" shape-rendering="crispEdges" aria-hidden="true"><g class="h"><rect x="56" y="24" width="8" height="78" fill="#7a5130"/><rect x="56" y="24" width="3" height="78" fill="#9a6a40"/><rect x="47" y="8" width="26" height="20" fill="#d6452f"/><rect x="47" y="8" width="26" height="6" fill="#f37b62"/></g><rect x="20" y="96" width="80" height="30" fill="#4b4f57"/><rect x="20" y="96" width="80" height="6" fill="#737882"/><rect x="34" y="104" width="52" height="8" fill="#1d1f23"/><rect x="8" y="124" width="104" height="18" fill="#5a3a22"/><rect x="8" y="124" width="104" height="4" fill="#7a5233"/></svg>
-            </button>
-            <div><p class="levst" id="levst">Trap armed</p><p class="sub" style="margin:0">Pull the lever to stop the spikes and light the track ahead.</p></div>
-            <div class="spikes" id="spikes" aria-hidden="true"></div>
-            <div class="lamps" id="lamps" aria-hidden="true"></div>
-          </div>
+        <figure class="gifbox" aria-label="Riding the mine cart">
+          <img src="media/gif-cart.gif" alt="Gameplay: riding the mine cart through the tunnels" loading="lazy" width="426" height="240">
         </figure>
         <p>Oh, and loneliness isn't the only thing the mine cart keeps away, just so you know.</p>
       </article>
@@ -295,12 +288,6 @@ $('#snd').onclick=()=>snd.toggle();
 
 /* ---------- chips on click ---------- */
 addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<6;i++){const s=document.createElement('span');s.className='chip';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.background=['#6b5a72','#d7a2ff','#a3d13f','#4a3c50'][i%4];s.style.setProperty('--x',(Math.random()*60-30)+'px');s.style.setProperty('--y',(Math.random()*-50-5)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),650)}});
-
-/* ---------- lever ---------- */
-$('#spikes').innerHTML='<i></i>'.repeat(18);$('#lamps').innerHTML='<i></i>'.repeat(9);
-let lever=false;
-$('#lever').onclick=()=>{lever=!lever;snd.clunk();$('#lever').setAttribute('aria-checked',lever);$('#spikes').classList.toggle('off',lever);$('#lamps').classList.toggle('on',lever);
-  const st=$('#levst');st.textContent=lever?'Trap off, lights on':'Trap armed';st.classList.toggle('ok',lever)};
 
 /* ---------- media viewer ---------- */
 /* Screenshots for the top gallery. Add / remove / reorder here. */

@@ -4,7 +4,7 @@ Presentation page for **Digger's End**, a mining and collecting game by Tudor Pi
 
 Live: https://feedoria.github.io/diggers-end/
 
-It's a store-style page: screenshot gallery, About text with GIF slots, a small lever-and-spike-trap toy and a game details sidebar.
+It's a store-style page: screenshot gallery, About text with GIF slots and a game details sidebar.
 
 ## Files
 
